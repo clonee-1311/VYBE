@@ -20,7 +20,7 @@ const fetchUser=async ()=>{
     }
 }
 fetchUser()
-  },[messages])
+  },[])  // ✅ fetch once on mount only, not on every new message
 }
 
 export default getPrevChatUsers

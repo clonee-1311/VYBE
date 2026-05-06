@@ -3,7 +3,7 @@ import { MdOutlineKeyboardBackspace } from "react-icons/md";
 import { useNavigate } from 'react-router-dom';
 import { GoSearch } from "react-icons/go";
 import { useDispatch, useSelector } from 'react-redux';
-import OnlineUser from '../components/onlineUser';
+import OnlineUser from '../components/OnlineUser';
 import { setSelectedUser } from '../redux/messageSlice';
 import dp from "../assets/dp.webp"
 function Messages() {
@@ -24,30 +24,62 @@ const dispatch=useDispatch()
                   <div className='w-full h-[80px] flex gap-[20px] justify-start items-center overflow-x-auto p-[20px] border-b-2 border-gray-800'>
 {userData.following?.map((user,index)=>(
  
-  (onlineUsers?.includes(user._id)) && <OnlineUser user={user}/>
+  // ✅ .toString() — onlineUsers has strings, user._id is ObjectId
+  (onlineUsers?.includes(user._id?.toString())) && <OnlineUser key={index} user={user}/>
 ))}
                   </div>
 
 
+        {/* ── Previous Chats ── */}
         <div className='w-full h-full overflow-auto flex flex-col gap-[20px]'>
-{prevChatUsers?.map((user,index)=>(
-  <div className='text-white cursor-pointer w-full flex  items-center gap-[10px]' onClick={()=>{
-dispatch(setSelectedUser(user))
-navigate("/messageArea")
-  }}>
+          {prevChatUsers?.map((user, index) => (
+            <div key={index} className='text-white cursor-pointer w-full flex items-center gap-[10px]' onClick={() => {
+              dispatch(setSelectedUser(user))
+              navigate("/messageArea")
+            }}>
+              {onlineUsers?.includes(user._id?.toString())
+                ? <OnlineUser user={user} />
+                : <div className='w-[50px] h-[50px] border-2 border-black rounded-full cursor-pointer overflow-hidden'>
+                    <img src={user.profileImage || dp} alt="" className='w-full object-cover' />
+                  </div>
+              }
+              <div className='flex flex-col'>
+                <div className='text-white text-[18px] font-semibold'>{user.userName}</div>
+                {onlineUsers?.includes(user?._id?.toString()) && <div className='text-blue-500 text-[15px]'>Active Now</div>}
+              </div>
+            </div>
+          ))}
+        </div>
 
-{onlineUsers?.includes(user._id)? <OnlineUser user={user}/>: <div className='w-[50px] h-[50px] border-2 border-black rounded-full cursor-pointer overflow-hidden'>
-          <img src={user.profileImage || dp} alt="" className='w-full object-cover'/>
-      </div>
-      }
-      <div className='flex flex-col'>
-<div className='text-white text-[18px] font-semibold'>{user.userName}</div>
-{onlineUsers?.includes(user?._id) && <div className='text-blue-500 text-[15px] '>Active Now</div>}
-</div>
-  </div>
-))}
-
-          </div>          
+        {/* ── Start New Chat — following users not already in prevChats ── */}
+        {userData.following?.length > 0 && (
+          <>
+            <div className='text-gray-400 text-[14px] px-[10px] pt-[10px] border-t border-gray-800'>Start a new chat</div>
+            <div className='w-full flex flex-col gap-[20px] pb-[40px]'>
+              {userData.following
+                ?.filter(u => !prevChatUsers?.find(p => p._id?.toString() === u._id?.toString()))
+                .map((user, index) => (
+                  <div key={index} className='text-white cursor-pointer w-full flex items-center gap-[10px]' onClick={() => {
+                    dispatch(setSelectedUser(user))
+                    navigate("/messageArea")
+                  }}>
+                    {onlineUsers?.includes(user._id?.toString())
+                      ? <OnlineUser user={user} />
+                      : <div className='w-[50px] h-[50px] border-2 border-black rounded-full cursor-pointer overflow-hidden'>
+                          <img src={user.profileImage || dp} alt="" className='w-full object-cover' />
+                        </div>
+                    }
+                    <div className='flex flex-col'>
+                      <div className='text-white text-[18px] font-semibold'>{user.userName}</div>
+                      <div className='text-gray-400 text-[14px]'>
+                        {onlineUsers?.includes(user._id?.toString()) ? 'Active Now' : 'Tap to message'}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+            </div>
+          </>
+        )}
 
     </div>
   )

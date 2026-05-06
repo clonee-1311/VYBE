@@ -26,6 +26,7 @@ function Upload() {
      const {storyData}=useSelector(state=>state.story)
       const {loopData}=useSelector(state=>state.loop)
       const [loading,setLoading]=useState(false)
+    const [errorMsg,setErrorMsg]=useState("")
     const handleMedia = (e) => {
         const file = e.target.files[0]
         console.log(file)
@@ -41,6 +42,7 @@ function Upload() {
 const uploadPost=async ()=>{
    
     try {
+        setErrorMsg("")
         const formData=new FormData()
         formData.append("caption",caption)
         formData.append("mediaType",mediaType)
@@ -50,7 +52,9 @@ const uploadPost=async ()=>{
        setLoading(false)
        navigate("/")
     } catch (error) {
-        console.log(error)
+        setLoading(false)
+        const msg=error?.response?.data?.message || "Something went wrong. Please try again."
+        setErrorMsg(msg)
     }
 }
 
@@ -133,6 +137,11 @@ const handleUpload=()=>{
 
                 </div>}
                 {frontendMedia && <button className='px-[10px] w-[60%] max-w-[400px]   py-[5px] h-[50px] bg-[white] mt-[50px] cursor-pointer rounded-2xl' onClick={handleUpload}>{loading?<ClipLoader size={30} color='black'/>:`Upload ${uploadType}` }</button>}
+                {errorMsg && (
+                    <div className='w-[80%] max-w-[500px] mt-[15px] px-[20px] py-[12px] bg-red-600 bg-opacity-20 border border-red-500 rounded-xl text-red-400 text-[14px] text-center'>
+                        🚫 {errorMsg}
+                    </div>
+                )}
 
         </div>
     )

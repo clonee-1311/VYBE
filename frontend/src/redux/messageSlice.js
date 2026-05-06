@@ -11,7 +11,11 @@ const messageSlice=createSlice({
         state.selectedUser=action.payload
        } ,
         setMessages:(state,action)=>{
-        state.messages=action.payload
+        if(typeof action.payload === 'function'){
+          state.messages = action.payload(state.messages)
+        } else {
+          state.messages = action.payload
+        }
        } ,
        setPrevChatUsers:(state,action)=>{
 state.prevChatUsers=action.payload

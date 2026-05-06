@@ -3,12 +3,32 @@ import Notification from "../models/notification.model.js";
 import Post from "../models/post.model.js";
 import User from "../models/user.model.js";
 import { getSocketId, io } from "../socket.js";
+import checkDeepfake from "../utils/deepfakeCheck.js";
 
 export const uploadPost = async (req, res) => {
     try {
         const { caption, mediaType } = req.body
         let media;
         if (req.file) {
+            // ── Deepfake check (images only) ──────────────────────────────
+            if (mediaType === "image") {
+                let mediaCheckResult
+                try {
+                    mediaCheckResult = await checkDeepfake(req.file)
+                } catch (mediaError) {
+                    console.error("Media check error:", mediaError.message)
+                    return res.status(400).json({
+                        message: `Unable to verify image authenticity: ${mediaError.message}`
+                    })
+                }
+                const { isBlocked, reason, score } = mediaCheckResult
+                if (isBlocked) {
+                    return res.status(400).json({
+                        message: `🚫 ${reason} detected (confidence: ${Math.round(score * 100)}%). This post cannot be uploaded.`
+                    })
+                }
+            }
+            // ─────────────────────────────────────────────────────────────
             media = await uploadOnCloudinary(req.file.path)
         } else {
             return res.status(400).json({ message: "media is required" })
@@ -22,6 +42,7 @@ export const uploadPost = async (req, res) => {
         const populatedPost = await Post.findById(post._id).populate("author", "name userName profileImage")
         return res.status(201).json(populatedPost)
     } catch (error) {
+        console.error("uploadPost error:", error)
         return res.status(500).json({ message: `uploadPost error ${error}` })
     }
 }

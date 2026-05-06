@@ -6,7 +6,7 @@ import { setFollowing, toggleFollow } from '../redux/userSlice'
 
 function FollowButton({targetUserId,tailwind,onFollowChange}) {
     const {following}=useSelector(state=>state.user)
-    const isFollowing=following.includes(targetUserId)
+    const isFollowing=following.some(id=>id?.toString()===targetUserId?.toString())
     const dispatch=useDispatch()
     const handleFollow=async ()=>{
         try {

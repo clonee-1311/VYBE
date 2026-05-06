@@ -34,7 +34,7 @@ conversation.messages.push(newMessage._id)
 await conversation.save()
         }
 
-const receiverSocketId=getSocketId(receiverId)
+const receiverSocketId=getSocketId(receiverId.toString())
 if(receiverSocketId){
 io.to(receiverSocketId).emit("newMessage",newMessage)
 }
@@ -70,8 +70,8 @@ export const getPrevUserChats=async (req,res)=>{
         const userMap={}    //562983u9:user
         conversations.forEach(conv => {
             conv.participants.forEach(user => {
-               if(user._id!=currentUserId) {
-                 userMap[user._id]=user
+               if(user._id.toString() !== currentUserId.toString()) {
+                 userMap[user._id.toString()]=user
                }
             });
         });

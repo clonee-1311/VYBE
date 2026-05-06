@@ -23,18 +23,24 @@ const userSlice=createSlice({
         state.searchData=action.payload
        },
         setNotificationData:(state,action)=>{
-        state.notificationData=action.payload
+        if(typeof action.payload === 'function'){
+          state.notificationData = action.payload(state.notificationData)
+        } else {
+          state.notificationData = action.payload
+        }
        },
        setFollowing:(state,action)=>{
         state.following=action.payload
        },
        toggleFollow:(state,action)=>{
-        const targetUserId=action.payload
-if(state.following.includes(targetUserId)){
-    state.following=state.following.filter(id=>id!=targetUserId)
-}else{
-    state.following.push(targetUserId)
-}
+        const targetUserId=action.payload.toString()
+        // ✅ .toString() on each id — handles ObjectId vs string safely
+        const idx=state.following.findIndex(id=>id.toString()===targetUserId)
+        if(idx!==-1){
+          state.following.splice(idx,1)
+        }else{
+          state.following.push(targetUserId)
+        }
        }
     }
 
